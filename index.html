@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>يلا قاهرة | Yalla Cairo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="intro">
+  <div class="box">
+    <div class="logo">يلا قاهرة</div>
+    <div class="sub" id="tagline"></div>
+    <button id="startBtn" class="big"></button>
+    <button id="langBtn" class="small">English</button>
+    <div class="credit" id="credit"></div>
+  </div>
+</div>
+<div id="hud" style="display:none">
+  <div id="money"></div>
+  <div id="mission"><b id="mTitle"></b><div id="mText"></div><div id="mTimer"></div></div>
+  <canvas id="mm" width="240" height="240"></canvas>
+  <div id="arrowWrap"><div id="arrow"></div><span id="dist"></span></div>
+  <div id="speed"></div>
+  <div id="toast"></div>
+  <div id="topBtns"><button id="bMute">🔊</button><button id="bLang">EN</button><button id="bReset">↺</button></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btns"><button id="bEnter"></button><button id="bBrake"></button><button id="bHorn">📯</button></div>
+</div>
+<div id="cine" style="display:none"><div class="bar t"></div><div class="bar b"></div><div id="cSub"></div><button id="cSkip">تخطي / Skip</button></div>
+<div id="dlg" style="display:none"><div class="who" id="dWho"></div><div class="line" id="dLine"></div><button id="dNext"></button></div>
+<div id="err"></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
