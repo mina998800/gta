@@ -404,7 +404,7 @@ if (matchMedia('(pointer:coarse)').matches || Q.get('touch') === '1' || 'ontouch
   const bb = $('bBrake'); bb.addEventListener('pointerdown', () => touchBrake = true); bb.addEventListener('pointerup', () => touchBrake = false); bb.addEventListener('pointerleave', () => touchBrake = false);
   $('bEnter').addEventListener('click', toggleVeh); $('bHorn').addEventListener('click', horn); $('bReset').addEventListener('click', resetPlayer);
   $('bLang').addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar'));
-  $('bMute').addEventListener('click', () => { muted = !muted; $('bMute').textContent = muted ? '🔇' : '🔊'; if (muted) { stopAudio(); if (ambA) ambA.pause(); if (cafeAudio) cafeAudio.pause(); } else { startAmbience(); if (sitting && cafeAudio) cafeAudio.play().catch(() => { }); } });
+  $('bMute').addEventListener('click', () => { muted = !muted; $('bMute').textContent = muted ? '🔇' : '🔊'; if (muted) { stopAudio(); if (ambA) ambA.pause(); if (cafeAudio) cafeAudio.pause(); } else { startAmbience(); if (player.vehicle && cafeAudio) cafeAudio.play().catch(() => { }); } });
   // camera drag (foot)
   const cv = $('c'); let lx = null;
   cv.addEventListener('pointerdown', e => { if (touch && e.clientX < innerWidth * 0.4) return; lx = e.clientX; });
@@ -418,8 +418,8 @@ function nearestAny() { let bd = 7; let f = false; for (const v of vehicles) { i
 function toggleVeh() {
   if (!playing || paused || cine) return;
   if (sitting) { standUp(); return; }
-  if (player.vehicle) { const v = player.vehicle; player.x = v.x + (-Math.cos(v.yaw)) * 3; player.z = v.z + Math.sin(v.yaw) * 3; player.yaw = v.yaw; v.speed = 0; v.free = true; player.vehicle = null; player.h.g.visible = true; camYaw = v.yaw; }
-  else { const v = nearestFree(); if (!v && nearCafe()) sitDown(); else if (v) { player.vehicle = v; player.h.g.visible = false; camYaw = v.yaw; if (v.rider && false) { } } else toast(nearestAny() ? t('notyours') : t('nocar')); }
+  if (player.vehicle) { const v = player.vehicle; player.x = v.x + (-Math.cos(v.yaw)) * 3; player.z = v.z + Math.sin(v.yaw) * 3; player.yaw = v.yaw; v.speed = 0; v.free = true; player.vehicle = null; player.h.g.visible = true; camYaw = v.yaw; carMusic(false); }
+  else { const v = nearestFree(); if (!v && nearCafe()) sitDown(); else if (v) { player.vehicle = v; player.h.g.visible = false; camYaw = v.yaw; carMusic(true); if (v.rider && false) { } } else toast(nearestAny() ? t('notyours') : t('nocar')); }
 }
 function resetPlayer() {
   if (!playing || paused) return;
@@ -704,8 +704,9 @@ function crowd(cx, cz, n, r) {
 }
 crowd(180, 0, 10, 14); crowd(140, -12, 6, 10); crowd(0, -90, 8, 14); crowd(420, 0, 10, 14); crowd(500, -480, 6, 14); crowd(260, -640, 6, 14); crowd(260, 640, 5, 14); crowd(700, 215, 8, 18); crowd(-935, 250, 6, 12); crowd(-975, 335, 8, 14); crowd(100, 0, 8, 14); crowd(100, 300, 6, 14);
 function nearCafe() { return Math.hypot(player.x - CAFE.x, player.z - (CAFE.z + 4)) < 9; }
-function sitDown() { sitting = true; camYaw = 0; player.x = CAFE.x; player.z = CAFE.z + 1.4; player.yaw = 0; player.h.lL.rotation.x = player.h.lR.rotation.x = -1.4; player.h.g.position.y = -0.3; toast(t('cafe'), 3500); stopAudio(); if (!muted) { cafeAudio ||= new Audio('audio/cafe.mp3'); cafeAudio.loop = true; cafeAudio.volume = 0.85; cafeAudio.play().catch(() => { }); } }
-function standUp() { sitting = false; player.h.g.position.y = 0; player.z += 2.5; if (cafeAudio) { cafeAudio.pause(); } }
+function sitDown() { sitting = true; camYaw = 0; player.x = CAFE.x; player.z = CAFE.z + 1.4; player.yaw = 0; player.h.lL.rotation.x = player.h.lR.rotation.x = -1.4; player.h.g.position.y = -0.3; toast(t('cafe'), 3500); stopAudio(); }
+function standUp() { sitting = false; player.h.g.position.y = 0; player.z += 2.5; }
+function carMusic(on) { try { if (!on) { if (cafeAudio) cafeAudio.pause(); return; } if (muted) return; cafeAudio ||= new Audio('audio/cafe.mp3'); cafeAudio.loop = true; cafeAudio.volume = 0.85; cafeAudio.play().catch(() => { }); } catch (e) { } }
 // ---------------- cinematic ----------------
 let cine = null;
 const scarab = new THREE.Group();
